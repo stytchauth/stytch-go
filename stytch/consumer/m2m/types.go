@@ -139,6 +139,8 @@ type TokenResponse struct {
 
 var ErrJWTTooOld = errors.New("JWT too old")
 
+var ErrJWTNotM2MToken = errors.New("JWT is not an M2M token")
+
 type ScopeAuthorizationFuncParams struct {
 	HasScopes      []string
 	RequiredScopes []string

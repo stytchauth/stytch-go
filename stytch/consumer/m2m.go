@@ -161,6 +161,11 @@ func (c *M2MClient) AuthenticateToken(
 		return nil, err
 	}
 
+	// Session JWTs are signed with the same project keys, so they must be rejected explicitly.
+	if _, isSession := claims["https://stytch.com/session"]; isSession {
+		return nil, m2m.ErrJWTNotM2MToken
+	}
+
 	if req.MaxTokenAge != 0 {
 		iat, err := claims.GetIssuedAt()
 		if err != nil {
