@@ -66,7 +66,11 @@ func (c *IDPClient) IntrospectTokenNetwork(
 ) (*idp.IntrospectTokenResponse, error) {
 	cfg := c.C.GetConfig()
 	client := c.C.GetHTTPClient()
-	path := string(cfg.BaseURI) + "/v1/public/" + cfg.ProjectID + "/oauth2/introspect"
+	path := "/v1/public/" + cfg.ProjectID + "/oauth2/introspect"
+	if err := stytch.ValidateRequestPath(path); err != nil {
+		return nil, err
+	}
+	path = string(cfg.BaseURI) + path
 
 	data := url.Values{}
 	data.Add("token", body.Token)

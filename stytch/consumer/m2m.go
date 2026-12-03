@@ -78,7 +78,11 @@ func (c *M2MClient) Token(
 ) (*m2m.TokenResponse, error) {
 	cfg := c.C.GetConfig()
 	client := c.C.GetHTTPClient()
-	path := string(cfg.BaseURI) + "/v1/public/" + cfg.ProjectID + "/oauth2/token"
+	path := "/v1/public/" + cfg.ProjectID + "/oauth2/token"
+	if err := stytch.ValidateRequestPath(path); err != nil {
+		return nil, err
+	}
+	path = string(cfg.BaseURI) + path
 
 	data := url.Values{}
 	data.Add("grant_type", "client_credentials")
