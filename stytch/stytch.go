@@ -95,6 +95,9 @@ func (c *DefaultClient) RawRequest(
 	if !strings.HasPrefix(params.Path, "/") {
 		params.Path = "/" + params.Path
 	}
+	if err := ValidateRequestPath(params.Path); err != nil {
+		return nil, err
+	}
 
 	baseURI := c.Config.BaseURI
 	if params.BaseURLType == baseURLFraud {

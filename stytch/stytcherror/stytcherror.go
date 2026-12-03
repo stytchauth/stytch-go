@@ -123,3 +123,5 @@ func NewInvalidOAuth2TokenError() error {
 }
 
 var ErrJWKSNotInitialized = errors.New("JWKS not initialized")
+
+var ErrInvalidRequestPath = errors.New("invalid request path")
