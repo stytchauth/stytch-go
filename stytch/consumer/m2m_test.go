@@ -142,6 +142,21 @@ func TestM2MClient_AuthenticateToken(t *testing.T) {
 		assert.Nil(t, s)
 	})
 
+	t.Run("session JWT", func(t *testing.T) {
+		iat := time.Now().UTC().Truncate(time.Second)
+		exp := iat.Add(time.Hour)
+
+		claims := sandboxM2MClaims(t, iat, exp, "read:users")
+		claims["https://stytch.com/session"] = map[string]any{"id": "session-test-id"}
+		token := signJWT(t, keyID, key, claims)
+
+		s, err := m2mClient.AuthenticateToken(context.Background(), &m2m.AuthenticateTokenParams{
+			AccessToken: token,
+		})
+		assert.ErrorIs(t, err, m2m.ErrJWTNotM2MToken)
+		assert.Nil(t, s)
+	})
+
 	t.Run("incorrect audience", func(t *testing.T) {
 		iat := time.Now().UTC().Truncate(time.Second)
 		exp := iat.Add(time.Hour)
