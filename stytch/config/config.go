@@ -54,9 +54,10 @@ func (c *Config) GetEnv() Env {
 
 func (c *Config) SetEnv(env Env) {
 	c.Env = env
-	if env == EnvLive {
+	switch env {
+	case EnvLive:
 		c.BaseURI = BaseURILive
-	} else if env == EnvTest {
+	case EnvTest:
 		c.BaseURI = BaseURITest
 	}
 }

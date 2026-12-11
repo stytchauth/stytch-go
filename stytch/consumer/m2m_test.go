@@ -9,16 +9,16 @@ import (
 	"testing"
 	"time"
 
-	"github.com/stytchauth/stytch-go/v18/stytch/stytcherror"
+	"github.com/stytchauth/stytch-go/v19/stytch/stytcherror"
 
 	"github.com/MicahParks/keyfunc/v2"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"github.com/stytchauth/stytch-go/v18/stytch"
-	"github.com/stytchauth/stytch-go/v18/stytch/config"
-	"github.com/stytchauth/stytch-go/v18/stytch/consumer"
-	"github.com/stytchauth/stytch-go/v18/stytch/consumer/m2m"
+	"github.com/stytchauth/stytch-go/v19/stytch"
+	"github.com/stytchauth/stytch-go/v19/stytch/config"
+	"github.com/stytchauth/stytch-go/v19/stytch/consumer"
+	"github.com/stytchauth/stytch-go/v19/stytch/consumer/m2m"
 )
 
 func TestM2MClient_Token(t *testing.T) {

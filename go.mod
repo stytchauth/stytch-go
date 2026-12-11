@@ -1,6 +1,6 @@
-module github.com/stytchauth/stytch-go/v18
+module github.com/stytchauth/stytch-go/v19
 
-go 1.18
+go 1.25.0
 
 require (
 	github.com/MicahParks/keyfunc/v2 v2.0.1

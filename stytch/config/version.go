@@ -1,3 +1,3 @@
 package config
 
-const APIVersion = "18.1.1"
+const APIVersion = "19.0.0"

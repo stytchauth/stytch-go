@@ -7,7 +7,7 @@ package sms
 // !!!
 
 import (
-	"github.com/stytchauth/stytch-go/v18/stytch/consumer/attribute"
+	"github.com/stytchauth/stytch-go/v19/stytch/consumer/attribute"
 )
 
 // LoginOrCreateParams: Request type for `Sms.LoginOrCreate`.
