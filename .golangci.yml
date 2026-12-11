@@ -1,26 +1,48 @@
+version: "2"
 run:
-  deadline: 1m
-  skip-dirs:
   modules-download-mode: readonly
-linters-settings:
-  goimports:
-    local-prefixes: github.com/stytchauth/stytch-go/stytch
-issues:
-  exclude-rules:
-    # Ignore false postitive hardcoded credentials warning in types.go
-    - path: stytch/consumer/sessions/types.go
-      text: "G101"
 linters:
   enable:
     - bodyclose
-    - errcheck
-    - gofmt
-    - gofumpt
     - gosec
-    - gosimple
     - misspell
     - sqlclosecheck
     - staticcheck
-    - stylecheck
     - unconvert
-    - unused
+  exclusions:
+    generated: lax
+    presets:
+      - comments
+      - common-false-positives
+      - legacy
+      - std-error-handling
+    rules:
+      # Ignore false postitive hardcoded credentials warning in types.go
+      - path: stytch/consumer/sessions/types.go
+        text: G101
+      # The SDK sends credentials to the Stytch API in request bodies by design.
+      - linters:
+          - gosec
+        text: G117
+      # Explicit selectors through embedded JWT claim structs are clearer than the shortened form.
+      - linters:
+          - staticcheck
+        text: QF1008
+    paths:
+      - third_party$
+      - builtin$
+      - examples$
+formatters:
+  enable:
+    - gofmt
+    - gofumpt
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/stytchauth/stytch-go/stytch
+  exclusions:
+    generated: lax
+    paths:
+      - third_party$
+      - builtin$
+      - examples$
