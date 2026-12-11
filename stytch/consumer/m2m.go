@@ -16,7 +16,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MicahParks/keyfunc/v2"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/stytchauth/stytch-go/v19/stytch"
 	"github.com/stytchauth/stytch-go/v19/stytch/config"
@@ -28,10 +27,10 @@ import (
 type M2MClient struct {
 	C       stytch.Client
 	Clients *M2MClientsClient
-	JWKS    *keyfunc.JWKS
+	JWKS    *shared.JWKS
 }
 
-func NewM2MClient(c stytch.Client, jwks *keyfunc.JWKS) *M2MClient {
+func NewM2MClient(c stytch.Client, jwks *shared.JWKS) *M2MClient {
 	return &M2MClient{
 		C:    c,
 		JWKS: jwks,
@@ -136,7 +135,6 @@ func (c *M2MClient) Token(
 // ADDIMPORT: "encoding/json"
 // ADDIMPORT: "time"
 // ADDIMPORT: "github.com/golang-jwt/jwt/v5"
-// ADDIMPORT: "github.com/MicahParks/keyfunc/v2"
 // ADDIMPORT: "github.com/stytchauth/stytch-go/v19/stytch/stytcherror"
 // ADDIMPORT: "github.com/stytchauth/stytch-go/v19/stytch/shared"
 
