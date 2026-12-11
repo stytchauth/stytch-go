@@ -10,8 +10,8 @@ import (
 	"context"
 	"time"
 
-	"github.com/stytchauth/stytch-go/v18/stytch"
-	"github.com/stytchauth/stytch-go/v18/stytch/consumer/rbac"
+	"github.com/stytchauth/stytch-go/v19/stytch"
+	"github.com/stytchauth/stytch-go/v19/stytch/consumer/rbac"
 )
 
 type RBACClient struct {

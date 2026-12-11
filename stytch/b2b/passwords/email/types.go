@@ -9,11 +9,11 @@ package email
 import (
 	"time"
 
-	"github.com/stytchauth/stytch-go/v18/stytch/b2b/mfa"
-	"github.com/stytchauth/stytch-go/v18/stytch/b2b/organizations"
-	"github.com/stytchauth/stytch-go/v18/stytch/b2b/sessions"
-	"github.com/stytchauth/stytch-go/v18/stytch/consumer/devicehistory"
-	"github.com/stytchauth/stytch-go/v18/stytch/methodoptions"
+	"github.com/stytchauth/stytch-go/v19/stytch/b2b/mfa"
+	"github.com/stytchauth/stytch-go/v19/stytch/b2b/organizations"
+	"github.com/stytchauth/stytch-go/v19/stytch/b2b/sessions"
+	"github.com/stytchauth/stytch-go/v19/stytch/consumer/devicehistory"
+	"github.com/stytchauth/stytch-go/v19/stytch/methodoptions"
 )
 
 // RequireResetRequestOptions:

@@ -7,9 +7,9 @@ package passwords
 // !!!
 
 import (
-	"github.com/stytchauth/stytch-go/v18/stytch/consumer/devicehistory"
-	"github.com/stytchauth/stytch-go/v18/stytch/consumer/sessions"
-	"github.com/stytchauth/stytch-go/v18/stytch/consumer/users"
+	"github.com/stytchauth/stytch-go/v19/stytch/consumer/devicehistory"
+	"github.com/stytchauth/stytch-go/v19/stytch/consumer/sessions"
+	"github.com/stytchauth/stytch-go/v19/stytch/consumer/users"
 )
 
 // Argon2Config:

@@ -13,9 +13,9 @@ import (
 	"net/url"
 
 	"github.com/mitchellh/mapstructure"
-	"github.com/stytchauth/stytch-go/v18/stytch"
-	"github.com/stytchauth/stytch-go/v18/stytch/b2b/sso"
-	"github.com/stytchauth/stytch-go/v18/stytch/stytcherror"
+	"github.com/stytchauth/stytch-go/v19/stytch"
+	"github.com/stytchauth/stytch-go/v19/stytch/b2b/sso"
+	"github.com/stytchauth/stytch-go/v19/stytch/stytcherror"
 )
 
 type SSOClient struct {

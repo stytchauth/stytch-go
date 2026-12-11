@@ -12,9 +12,9 @@ import (
 	"fmt"
 	"net/url"
 
-	"github.com/stytchauth/stytch-go/v18/stytch"
-	"github.com/stytchauth/stytch-go/v18/stytch/consumer/m2m/clients/secrets"
-	"github.com/stytchauth/stytch-go/v18/stytch/stytcherror"
+	"github.com/stytchauth/stytch-go/v19/stytch"
+	"github.com/stytchauth/stytch-go/v19/stytch/consumer/m2m/clients/secrets"
+	"github.com/stytchauth/stytch-go/v19/stytch/stytcherror"
 )
 
 type M2MClientsSecretsClient struct {
