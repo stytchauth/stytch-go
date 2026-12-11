@@ -3,6 +3,7 @@ module github.com/stytchauth/stytch-go/v19
 go 1.25.0
 
 require (
+	filippo.io/mldsa v1.0.0
 	github.com/MicahParks/keyfunc/v2 v2.0.1
 	github.com/golang-jwt/jwt/v5 v5.2.2
 	github.com/mitchellh/mapstructure v1.5.0

@@ -18,6 +18,7 @@ import (
 	"github.com/stytchauth/stytch-go/v19/stytch"
 	"github.com/stytchauth/stytch-go/v19/stytch/config"
 	"github.com/stytchauth/stytch-go/v19/stytch/consumer/idp"
+	"github.com/stytchauth/stytch-go/v19/stytch/shared"
 	"github.com/stytchauth/stytch-go/v19/stytch/stytcherror"
 )
 
@@ -139,9 +140,9 @@ func TestIDP_IntrospectTokenLocal(t *testing.T) {
 
 	key := rsaKey(t)
 	keyID := "jwk-test-22222222-2222-2222-2222-222222222222"
-	jwks := keyfunc.NewGiven(map[string]keyfunc.GivenKey{
+	jwks := shared.NewJWKS(keyfunc.NewGiven(map[string]keyfunc.GivenKey{
 		keyID: keyfunc.NewGivenRSA(&key.PublicKey, keyfunc.GivenKeyOptions{Algorithm: "RS256"}),
-	})
+	}))
 
 	policyCache := consumer.NewPolicyCache(consumer.NewRBACClient(client))
 	idpClient := consumer.NewIDPClient(client, jwks, policyCache)

@@ -18,6 +18,7 @@ import (
 	"github.com/stytchauth/stytch-go/v19/stytch/b2b"
 	"github.com/stytchauth/stytch-go/v19/stytch/config"
 	"github.com/stytchauth/stytch-go/v19/stytch/consumer"
+	"github.com/stytchauth/stytch-go/v19/stytch/shared"
 )
 
 type Logger interface {
@@ -184,7 +185,7 @@ func NewClient(projectID string, secret string, opts ...Option) (*API, error) {
 	return a, nil
 }
 
-func (a *API) instantiateJWKSClient(httpClient *http.Client) (*keyfunc.JWKS, error) {
+func (a *API) instantiateJWKSClient(httpClient *http.Client) (*shared.JWKS, error) {
 	if a.shouldSkipJWKSInitialization {
 		if a.logger != nil {
 			a.logger.Printf("Skipping JWKS initialization")
@@ -217,12 +218,12 @@ func (a *API) instantiateJWKSClient(httpClient *http.Client) (*keyfunc.JWKS, err
 	jwksURL := fmt.Sprintf("%s/v1/b2b/sessions/jwks/%s", a.baseURI, a.projectID)
 
 	type Res struct {
-		jwks *keyfunc.JWKS
+		jwks *shared.JWKS
 		err  error
 	}
 	res := make(chan Res)
 	go func() {
-		jwks, err := keyfunc.Get(jwksURL, jwkOptions)
+		jwks, err := shared.GetJWKS(jwksURL, jwkOptions)
 		res <- Res{jwks, err}
 	}()
 

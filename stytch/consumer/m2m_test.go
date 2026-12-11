@@ -2,15 +2,20 @@ package consumer_test
 
 import (
 	"context"
+	"encoding/base64"
+	"encoding/json"
 	"io"
+	"math/big"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"strings"
 	"testing"
 	"time"
 
 	"github.com/stytchauth/stytch-go/v19/stytch/stytcherror"
 
+	"filippo.io/mldsa"
 	"github.com/MicahParks/keyfunc/v2"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/stretchr/testify/assert"
@@ -19,6 +24,7 @@ import (
 	"github.com/stytchauth/stytch-go/v19/stytch/config"
 	"github.com/stytchauth/stytch-go/v19/stytch/consumer"
 	"github.com/stytchauth/stytch-go/v19/stytch/consumer/m2m"
+	"github.com/stytchauth/stytch-go/v19/stytch/shared"
 )
 
 func TestM2MClient_Token(t *testing.T) {
@@ -107,9 +113,9 @@ func TestM2MClient_AuthenticateToken(t *testing.T) {
 
 	key := rsaKey(t)
 	keyID := "jwk-test-22222222-2222-2222-2222-222222222222"
-	jwks := keyfunc.NewGiven(map[string]keyfunc.GivenKey{
+	jwks := shared.NewJWKS(keyfunc.NewGiven(map[string]keyfunc.GivenKey{
 		keyID: keyfunc.NewGivenRSA(&key.PublicKey, keyfunc.GivenKeyOptions{Algorithm: "RS256"}),
-	})
+	}))
 
 	m2mClient := consumer.NewM2MClient(client, jwks)
 
@@ -246,4 +252,118 @@ func sandboxM2MClaims(t *testing.T, iat, exp time.Time, scope string) jwt.MapCla
 		"exp":        jwt.NewNumericDate(iat.Add(5 * time.Minute)),
 		"custom key": "custom value",
 	}
+}
+
+func TestM2MClient_AuthenticateToken_MLDSA44(t *testing.T) {
+	client := &stytch.DefaultClient{
+		Config: &config.Config{
+			Env:       config.EnvTest,
+			BaseURI:   "https://example.test/v1",
+			ProjectID: "project-test-00000000-0000-0000-0000-000000000000",
+			Secret:    "secret-test-11111111-1111-1111-1111-111111111111",
+		},
+		HTTPClient: nil,
+	}
+
+	rsaPrivateKey := rsaKey(t)
+	rsaKeyID := "jwk-test-22222222-2222-2222-2222-222222222222"
+	mldsaPrivateKey, err := mldsa.GenerateKey(mldsa.MLDSA44())
+	require.NoError(t, err)
+	mldsaKeyID := "jwk-test-33333333-3333-3333-3333-333333333333"
+
+	// The keyset mixes an RSA key and an AKP key, as the API publishes them when "Publish PQ key"
+	// is on for the project.
+	keyset := map[string]any{
+		"keys": []map[string]any{
+			{
+				"kty":     "AKP",
+				"use":     "sig",
+				"key_ops": []string{"verify"},
+				"alg":     "ML-DSA-44",
+				"kid":     mldsaKeyID,
+				"pub":     base64.RawURLEncoding.EncodeToString(mldsaPrivateKey.PublicKey().Bytes()),
+			},
+			{
+				"kty": "RSA",
+				"use": "sig",
+				"alg": "RS256",
+				"kid": rsaKeyID,
+				"n":   base64.RawURLEncoding.EncodeToString(rsaPrivateKey.N.Bytes()),
+				"e":   base64.RawURLEncoding.EncodeToString(big.NewInt(int64(rsaPrivateKey.E)).Bytes()),
+			},
+		},
+	}
+	svr := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		assert.NoError(t, json.NewEncoder(w).Encode(keyset))
+	}))
+	t.Cleanup(svr.Close)
+
+	jwks, err := shared.GetJWKS(svr.URL, keyfunc.Options{})
+	require.NoError(t, err)
+	t.Cleanup(jwks.EndBackground)
+
+	m2mClient := consumer.NewM2MClient(client, jwks)
+
+	signMLDSA := func(t *testing.T, keyID string, claims jwt.Claims) string {
+		token := jwt.NewWithClaims(shared.SigningMethodMLDSA44, claims)
+		token.Header["kid"] = keyID
+		signed, err := token.SignedString(mldsaPrivateKey)
+		require.NoError(t, err)
+		return signed
+	}
+
+	t.Run("valid ML-DSA-44 JWT", func(t *testing.T) {
+		iat := time.Now().UTC().Truncate(time.Second)
+		claims := sandboxM2MClaims(t, iat, iat.Add(time.Hour), "read:users")
+
+		tok, err := m2mClient.AuthenticateToken(context.Background(), &m2m.AuthenticateTokenParams{
+			AccessToken: signMLDSA(t, mldsaKeyID, claims),
+		})
+		require.NoError(t, err)
+		assert.Equal(t, "m2m-client-live-63532f0c-b600-425b-a5b5-3a42ead94a8e", tok.ClientID)
+	})
+
+	t.Run("tampered ML-DSA-44 JWT", func(t *testing.T) {
+		iat := time.Now().UTC().Truncate(time.Second)
+		token := signMLDSA(t, mldsaKeyID, sandboxM2MClaims(t, iat, iat.Add(time.Hour), "read:users"))
+
+		// Swap in claims with a wider scope, keeping the original signature.
+		forged := signMLDSA(t, mldsaKeyID, sandboxM2MClaims(t, iat, iat.Add(time.Hour), "read:users write:users"))
+		parts := strings.Split(token, ".")
+		forgedParts := strings.Split(forged, ".")
+		tampered := strings.Join([]string{parts[0], forgedParts[1], parts[2]}, ".")
+
+		s, err := m2mClient.AuthenticateToken(context.Background(), &m2m.AuthenticateTokenParams{
+			AccessToken: tampered,
+		})
+		assert.ErrorIs(t, err, jwt.ErrSignatureInvalid)
+		assert.Nil(t, s)
+	})
+
+	t.Run("RS256 JWT from the same keyset", func(t *testing.T) {
+		iat := time.Now().UTC().Truncate(time.Second)
+		claims := sandboxM2MClaims(t, iat, iat.Add(time.Hour), "read:users")
+
+		_, err := m2mClient.AuthenticateToken(context.Background(), &m2m.AuthenticateTokenParams{
+			AccessToken: signJWT(t, rsaKeyID, rsaPrivateKey, claims),
+		})
+		assert.NoError(t, err)
+	})
+
+	t.Run("unknown key ID", func(t *testing.T) {
+		iat := time.Now().UTC().Truncate(time.Second)
+		claims := sandboxM2MClaims(t, iat, iat.Add(time.Hour), "read:users")
+
+		s, err := m2mClient.AuthenticateToken(context.Background(), &m2m.AuthenticateTokenParams{
+			AccessToken: signMLDSA(t, "jwk-test-unknown", claims),
+		})
+		assert.ErrorIs(t, err, keyfunc.ErrKIDNotFound)
+		assert.Nil(t, s)
+
+		s, err = m2mClient.AuthenticateToken(context.Background(), &m2m.AuthenticateTokenParams{
+			AccessToken: signJWT(t, "jwk-test-unknown", rsaPrivateKey, claims),
+		})
+		assert.ErrorIs(t, err, keyfunc.ErrKIDNotFound)
+		assert.Nil(t, s)
+	})
 }

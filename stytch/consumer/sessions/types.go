@@ -208,7 +208,7 @@ type AuthenticationFactor struct {
 	// OAuthAccessTokenExchangeFactor: Information about the access token exchange factor, if one is present.
 	OAuthAccessTokenExchangeFactor *OAuthAccessTokenExchangeFactor `json:"oauth_access_token_exchange_factor,omitempty"`
 	// TrustedAuthTokenFactor: Information about the trusted auth token factor, if one is present.
-	TrustedAuthTokenFactor *TrustedAuthTokenFactor `json:"trusted_auth_token_factor,omitempty"`
+	TrustedAuthTokenFactor    *TrustedAuthTokenFactor    `json:"trusted_auth_token_factor,omitempty"`
 }
 
 // AuthenticatorAppFactor:
