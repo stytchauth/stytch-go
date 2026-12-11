@@ -31,8 +31,7 @@ jobs:
       matrix:
         go:
           # Start at the `go` directive version in go.mod.
-          - '1.18'
-          - '1.19'
+          - '1.25'
 
     steps:
       - uses: actions/checkout@v3
