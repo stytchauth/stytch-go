@@ -8,11 +8,11 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"github.com/stytchauth/stytch-go/v18/stytch"
-	"github.com/stytchauth/stytch-go/v18/stytch/config"
-	"github.com/stytchauth/stytch-go/v18/stytch/consumer/stytchapi"
-	"github.com/stytchauth/stytch-go/v18/stytch/consumer/users"
-	"github.com/stytchauth/stytch-go/v18/stytch/stytcherror"
+	"github.com/stytchauth/stytch-go/v19/stytch"
+	"github.com/stytchauth/stytch-go/v19/stytch/config"
+	"github.com/stytchauth/stytch-go/v19/stytch/consumer/stytchapi"
+	"github.com/stytchauth/stytch-go/v19/stytch/consumer/users"
+	"github.com/stytchauth/stytch-go/v19/stytch/stytcherror"
 )
 
 func TestValidateRequestPath_RejectsMalformedPaths(t *testing.T) {

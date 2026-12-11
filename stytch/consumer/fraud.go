@@ -7,7 +7,7 @@ package consumer
 // !!!
 
 import (
-	"github.com/stytchauth/stytch-go/v18/stytch"
+	"github.com/stytchauth/stytch-go/v19/stytch"
 )
 
 type FraudClient struct {

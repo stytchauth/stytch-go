@@ -9,7 +9,7 @@ package discovery
 import (
 	"time"
 
-	"github.com/stytchauth/stytch-go/v18/stytch/b2b/discovery"
+	"github.com/stytchauth/stytch-go/v19/stytch/b2b/discovery"
 )
 
 // AuthenticateParams: Request type for `Discovery.Authenticate`.

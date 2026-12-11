@@ -13,11 +13,12 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"github.com/stytchauth/stytch-go/v18/stytch"
-	"github.com/stytchauth/stytch-go/v18/stytch/b2b"
-	"github.com/stytchauth/stytch-go/v18/stytch/b2b/idp"
-	"github.com/stytchauth/stytch-go/v18/stytch/config"
-	"github.com/stytchauth/stytch-go/v18/stytch/stytcherror"
+	"github.com/stytchauth/stytch-go/v19/stytch"
+	"github.com/stytchauth/stytch-go/v19/stytch/b2b"
+	"github.com/stytchauth/stytch-go/v19/stytch/b2b/idp"
+	"github.com/stytchauth/stytch-go/v19/stytch/config"
+	"github.com/stytchauth/stytch-go/v19/stytch/shared"
+	"github.com/stytchauth/stytch-go/v19/stytch/stytcherror"
 )
 
 func TestIDP_IntrospectTokenNetwork(t *testing.T) {
@@ -146,9 +147,9 @@ func TestIDP_IntrospectTokenLocal(t *testing.T) {
 
 	key := rsaKey(t)
 	keyID := "jwk-test-22222222-2222-2222-2222-222222222222"
-	jwks := keyfunc.NewGiven(map[string]keyfunc.GivenKey{
+	jwks := shared.NewJWKS(keyfunc.NewGiven(map[string]keyfunc.GivenKey{
 		keyID: keyfunc.NewGivenRSA(&key.PublicKey, keyfunc.GivenKeyOptions{Algorithm: "RS256"}),
-	})
+	}))
 
 	policyCache := b2b.NewPolicyCache(b2b.NewRBACClient(client))
 	idpClient := b2b.NewIDPClient(client, jwks, policyCache)

@@ -7,8 +7,8 @@ package connection
 // !!!
 
 import (
-	"github.com/stytchauth/stytch-go/v18/stytch/b2b/scim"
-	"github.com/stytchauth/stytch-go/v18/stytch/methodoptions"
+	"github.com/stytchauth/stytch-go/v19/stytch/b2b/scim"
+	"github.com/stytchauth/stytch-go/v19/stytch/methodoptions"
 )
 
 // CreateRequestOptions:

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/stytchauth/stytch-go/v18/stytch/stytcherror"
+	"github.com/stytchauth/stytch-go/v19/stytch/stytcherror"
 )
 
 const maxPathDecodeLayers = 5

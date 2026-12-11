@@ -16,25 +16,24 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MicahParks/keyfunc/v2"
 	"github.com/golang-jwt/jwt/v5"
-	"github.com/stytchauth/stytch-go/v18/stytch"
-	"github.com/stytchauth/stytch-go/v18/stytch/b2b/idp"
-	"github.com/stytchauth/stytch-go/v18/stytch/b2b/rbac"
-	"github.com/stytchauth/stytch-go/v18/stytch/b2b/sessions"
-	"github.com/stytchauth/stytch-go/v18/stytch/config"
-	"github.com/stytchauth/stytch-go/v18/stytch/shared"
-	"github.com/stytchauth/stytch-go/v18/stytch/stytcherror"
+	"github.com/stytchauth/stytch-go/v19/stytch"
+	"github.com/stytchauth/stytch-go/v19/stytch/b2b/idp"
+	"github.com/stytchauth/stytch-go/v19/stytch/b2b/rbac"
+	"github.com/stytchauth/stytch-go/v19/stytch/b2b/sessions"
+	"github.com/stytchauth/stytch-go/v19/stytch/config"
+	"github.com/stytchauth/stytch-go/v19/stytch/shared"
+	"github.com/stytchauth/stytch-go/v19/stytch/stytcherror"
 )
 
 type IDPClient struct {
 	C           stytch.Client
 	OAuth       *IDPOAuthClient
-	JWKS        *keyfunc.JWKS
+	JWKS        *shared.JWKS
 	PolicyCache *PolicyCache
 }
 
-func NewIDPClient(c stytch.Client, jwks *keyfunc.JWKS, policyCache *PolicyCache) *IDPClient {
+func NewIDPClient(c stytch.Client, jwks *shared.JWKS, policyCache *PolicyCache) *IDPClient {
 	return &IDPClient{
 		C:           c,
 		JWKS:        jwks,
@@ -54,11 +53,10 @@ func NewIDPClient(c stytch.Client, jwks *keyfunc.JWKS, policyCache *PolicyCache)
 // ADDIMPORT: "encoding/json"
 // ADDIMPORT: "time"
 // ADDIMPORT: "github.com/golang-jwt/jwt/v5"
-// ADDIMPORT: "github.com/MicahParks/keyfunc/v2"
-// ADDIMPORT: "github.com/stytchauth/stytch-go/v18/stytch/b2b/idp"
-// ADDIMPORT: "github.com/stytchauth/stytch-go/v18/stytch/shared"
-// ADDIMPORT: "github.com/stytchauth/stytch-go/v18/stytch/config"
-// ADDIMPORT: "github.com/stytchauth/stytch-go/v18/stytch/stytcherror"
+// ADDIMPORT: "github.com/stytchauth/stytch-go/v19/stytch/b2b/idp"
+// ADDIMPORT: "github.com/stytchauth/stytch-go/v19/stytch/shared"
+// ADDIMPORT: "github.com/stytchauth/stytch-go/v19/stytch/config"
+// ADDIMPORT: "github.com/stytchauth/stytch-go/v19/stytch/stytcherror"
 
 func (c *IDPClient) IntrospectTokenNetwork(
 	ctx context.Context,
