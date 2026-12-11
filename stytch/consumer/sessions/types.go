@@ -208,7 +208,9 @@ type AuthenticationFactor struct {
 	// OAuthAccessTokenExchangeFactor: Information about the access token exchange factor, if one is present.
 	OAuthAccessTokenExchangeFactor *OAuthAccessTokenExchangeFactor `json:"oauth_access_token_exchange_factor,omitempty"`
 	// TrustedAuthTokenFactor: Information about the trusted auth token factor, if one is present.
-	TrustedAuthTokenFactor *TrustedAuthTokenFactor `json:"trusted_auth_token_factor,omitempty"`
+	TrustedAuthTokenFactor    *TrustedAuthTokenFactor    `json:"trusted_auth_token_factor,omitempty"`
+	ClaudeOAuthFactor         *ClaudeOAuthFactor         `json:"claude_oauth_factor,omitempty"`
+	ClaudeOAuthExchangeFactor *ClaudeOAuthExchangeFactor `json:"claude_oauth_exchange_factor,omitempty"`
 }
 
 // AuthenticatorAppFactor:
@@ -245,6 +247,16 @@ type BiometricFactor struct {
 }
 
 type BitbucketOAuthFactor struct {
+	ID              string `json:"id,omitempty"`
+	ProviderSubject string `json:"provider_subject,omitempty"`
+	EmailID         string `json:"email_id,omitempty"`
+}
+
+type ClaudeOAuthExchangeFactor struct {
+	EmailID string `json:"email_id,omitempty"`
+}
+
+type ClaudeOAuthFactor struct {
 	ID              string `json:"id,omitempty"`
 	ProviderSubject string `json:"provider_subject,omitempty"`
 	EmailID         string `json:"email_id,omitempty"`
@@ -832,6 +844,8 @@ const (
 	AuthenticationFactorDeliveryMethodImpersonation            AuthenticationFactorDeliveryMethod = "impersonation"
 	AuthenticationFactorDeliveryMethodOAuthAccessTokenExchange AuthenticationFactorDeliveryMethod = "oauth_access_token_exchange"
 	AuthenticationFactorDeliveryMethodTrustedTokenExchange     AuthenticationFactorDeliveryMethod = "trusted_token_exchange"
+	AuthenticationFactorDeliveryMethodOAuthClaude              AuthenticationFactorDeliveryMethod = "oauth_claude"
+	AuthenticationFactorDeliveryMethodOAuthExchangeClaude      AuthenticationFactorDeliveryMethod = "oauth_exchange_claude"
 )
 
 type AuthenticationFactorType string
