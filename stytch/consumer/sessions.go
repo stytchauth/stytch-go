@@ -13,7 +13,6 @@ import (
 	"net/url"
 	"time"
 
-	"github.com/MicahParks/keyfunc/v2"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/mitchellh/mapstructure"
 	"github.com/stytchauth/stytch-go/v19/stytch"
@@ -24,11 +23,11 @@ import (
 
 type SessionsClient struct {
 	C           stytch.Client
-	JWKS        *keyfunc.JWKS
+	JWKS        *shared.JWKS
 	PolicyCache *PolicyCache
 }
 
-func NewSessionsClient(c stytch.Client, jwks *keyfunc.JWKS, policyCache *PolicyCache) *SessionsClient {
+func NewSessionsClient(c stytch.Client, jwks *shared.JWKS, policyCache *PolicyCache) *SessionsClient {
 	return &SessionsClient{
 		C:           c,
 		JWKS:        jwks,
@@ -351,7 +350,6 @@ func (c *SessionsClient) Attest(
 // ADDIMPORT: "encoding/json"
 // ADDIMPORT: "time"
 // ADDIMPORT: "github.com/golang-jwt/jwt/v5"
-// ADDIMPORT: "github.com/MicahParks/keyfunc/v2"
 // ADDIMPORT: "github.com/stytchauth/stytch-go/v19/stytch/stytcherror"
 // ADDIMPORT: "github.com/stytchauth/stytch-go/v19/stytch/shared"
 
