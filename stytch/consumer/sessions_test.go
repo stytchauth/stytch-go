@@ -682,3 +682,96 @@ func sandboxClaimsCustom(t *testing.T, iat, exp time.Time, custom map[string]any
 
 	return mapClaims
 }
+
+func TestAuthenticateJWTWithClaimsAuthorizationCheck(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/v1/rbac/policy":
+			_, _ = w.Write([]byte(`{
+			  "status_code": 200,
+			  "policy": {
+			    "roles": [
+			      {
+			        "role_id": "admin",
+			        "permissions": [{"resource_id": "documents", "actions": ["read"]}]
+			      },
+			      {
+			        "role_id": "viewer",
+			        "permissions": [{"resource_id": "other", "actions": ["read"]}]
+			      }
+			    ],
+			    "resources": [{"resource_id": "documents", "actions": ["read"]}]
+			  }
+			}`))
+		case "/v1/sessions/authenticate":
+			// The remote API would also deny this request. Responding with an error here means a
+			// test passes only if the local check made the decision.
+			w.WriteHeader(http.StatusForbidden)
+			_, _ = w.Write([]byte(`{
+			  "status_code": 403,
+			  "error_type": "unauthorized_action",
+			  "error_message": "remote authorization check failed"
+			}`))
+		default:
+			http.Error(w, "Bad Request", http.StatusBadRequest)
+		}
+	}))
+	defer srv.Close()
+
+	client := &stytch.DefaultClient{
+		Config: &config.Config{
+			Env:       config.EnvTest,
+			BaseURI:   config.BaseURI(srv.URL),
+			ProjectID: "project-test-00000000-0000-0000-0000-000000000000",
+			Secret:    "secret-test-11111111-1111-1111-1111-111111111111",
+		},
+		HTTPClient: srv.Client(),
+	}
+
+	key := rsaKey(t)
+	keyID := "jwk-test-22222222-2222-2222-2222-222222222222"
+	jwks := keyfunc.NewGiven(map[string]keyfunc.GivenKey{
+		keyID: keyfunc.NewGivenRSA(&key.PublicKey, keyfunc.GivenKeyOptions{Algorithm: "RS256"}),
+	})
+
+	policyCache := consumer.NewPolicyCache(consumer.NewRBACClient(client))
+	sessionClient := consumer.NewSessionsClient(client, jwks, policyCache)
+
+	tokenWithRoles := func(roles []string) string {
+		iat := time.Now().UTC().Add(-time.Minute).Truncate(time.Second)
+		exp := iat.Add(5 * time.Minute)
+		claims := sandboxClaims(t, iat, exp)
+		claims.StytchSession.Roles = roles
+		return signJWT(t, keyID, key, claims)
+	}
+
+	authCheck := &sessions.AuthorizationCheck{ResourceID: "documents", Action: "read"}
+
+	t.Run("permitted role succeeds", func(t *testing.T) {
+		resp, err := sessionClient.AuthenticateJWTWithClaims(
+			context.Background(),
+			10*time.Minute,
+			&sessions.AuthenticateParams{
+				SessionJWT:         tokenWithRoles([]string{"admin"}),
+				AuthorizationCheck: authCheck,
+			},
+			map[string]any{},
+		)
+		require.NoError(t, err)
+		assert.Equal(t, "session-live-e26a0ccb-0dc0-4edb-a4bb-e70210f43555", resp.Session.SessionID)
+	})
+
+	t.Run("non-permitted role is denied", func(t *testing.T) {
+		resp, err := sessionClient.AuthenticateJWTWithClaims(
+			context.Background(),
+			10*time.Minute,
+			&sessions.AuthenticateParams{
+				SessionJWT:         tokenWithRoles([]string{"viewer"}),
+				AuthorizationCheck: authCheck,
+			},
+			map[string]any{},
+		)
+		require.Error(t, err)
+		assert.Nil(t, resp)
+	})
+}
