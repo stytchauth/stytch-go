@@ -398,7 +398,8 @@ func (c *SessionsClient) AuthenticateJWTWithClaims(
 		if err != nil {
 			return nil, err
 		}
-	} else if session, err := c.AuthenticateJWTLocal(body.SessionJWT, maxTokenAge); err == nil {
+	} else if session, err := c.AuthenticateJWTLocal(body.SessionJWT, maxTokenAge,
+		WithContext(ctx), WithAuthorizationCheck(body.AuthorizationCheck)); err == nil {
 		resp = &sessions.AuthenticateResponse{
 			Session: *session,
 		}
