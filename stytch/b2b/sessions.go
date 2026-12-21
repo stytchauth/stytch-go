@@ -13,23 +13,22 @@ import (
 	"net/url"
 	"time"
 
-	"github.com/MicahParks/keyfunc/v2"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/mitchellh/mapstructure"
-	"github.com/stytchauth/stytch-go/v18/stytch"
-	"github.com/stytchauth/stytch-go/v18/stytch/b2b/rbac"
-	"github.com/stytchauth/stytch-go/v18/stytch/b2b/sessions"
-	"github.com/stytchauth/stytch-go/v18/stytch/shared"
-	"github.com/stytchauth/stytch-go/v18/stytch/stytcherror"
+	"github.com/stytchauth/stytch-go/v19/stytch"
+	"github.com/stytchauth/stytch-go/v19/stytch/b2b/rbac"
+	"github.com/stytchauth/stytch-go/v19/stytch/b2b/sessions"
+	"github.com/stytchauth/stytch-go/v19/stytch/shared"
+	"github.com/stytchauth/stytch-go/v19/stytch/stytcherror"
 )
 
 type SessionsClient struct {
 	C           stytch.Client
-	JWKS        *keyfunc.JWKS
+	JWKS        *shared.JWKS
 	PolicyCache *PolicyCache
 }
 
-func NewSessionsClient(c stytch.Client, jwks *keyfunc.JWKS, policyCache *PolicyCache) *SessionsClient {
+func NewSessionsClient(c stytch.Client, jwks *shared.JWKS, policyCache *PolicyCache) *SessionsClient {
 	return &SessionsClient{
 		C:           c,
 		JWKS:        jwks,
@@ -436,8 +435,7 @@ func (c *SessionsClient) GetJWKS(
 // ADDIMPORT: "encoding/json"
 // ADDIMPORT: "time"
 // ADDIMPORT: "github.com/golang-jwt/jwt/v5"
-// ADDIMPORT: "github.com/MicahParks/keyfunc/v2"
-// ADDIMPORT: "github.com/stytchauth/stytch-go/v18/stytch/stytcherror"
+// ADDIMPORT: "github.com/stytchauth/stytch-go/v19/stytch/stytcherror"
 
 func (c *SessionsClient) AuthenticateJWT(
 	ctx context.Context,
@@ -502,7 +500,7 @@ func (c *SessionsClient) AuthenticateJWTWithClaims(
 	return resp, nil
 }
 
-// ADDIMPORT: "github.com/stytchauth/stytch-go/v18/stytch/shared"
+// ADDIMPORT: "github.com/stytchauth/stytch-go/v19/stytch/shared"
 func (c *SessionsClient) AuthenticateJWTLocal(
 	ctx context.Context,
 	token string,

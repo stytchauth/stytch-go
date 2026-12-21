@@ -9,10 +9,10 @@ package magiclinks
 import (
 	"time"
 
-	"github.com/stytchauth/stytch-go/v18/stytch/b2b/mfa"
-	"github.com/stytchauth/stytch-go/v18/stytch/b2b/organizations"
-	"github.com/stytchauth/stytch-go/v18/stytch/b2b/sessions"
-	"github.com/stytchauth/stytch-go/v18/stytch/consumer/devicehistory"
+	"github.com/stytchauth/stytch-go/v19/stytch/b2b/mfa"
+	"github.com/stytchauth/stytch-go/v19/stytch/b2b/organizations"
+	"github.com/stytchauth/stytch-go/v19/stytch/b2b/sessions"
+	"github.com/stytchauth/stytch-go/v19/stytch/consumer/devicehistory"
 )
 
 // AuthenticateParams: Request type for `MagicLinks.Authenticate`.
@@ -64,11 +64,7 @@ type AuthenticateParams struct {
 	// Parameter is an [IETF BCP 47 language tag](https://www.w3.org/International/articles/language-tags/),
 	// e.g. `"en"`.
 	//
-	// Currently supported languages are English (`"en"`), Spanish (`"es"`), and Brazilian Portuguese
-	// (`"pt-br"`); if no value is provided, the copy defaults to English.
-	//
-	// Request support for additional languages
-	// [here](https://docs.google.com/forms/d/e/1FAIpQLScZSpAu_m2AmLXRT3F3kap-s_mcV6UTBitYn6CdyWP0-o7YjQ/viewform?usp=sf_link")!
+	// If no value is provided, the copy defaults to English.
 	//
 	Locale *AuthenticateRequestLocale `json:"locale,omitempty"`
 	// IntermediateSessionToken: Adds this primary authentication factor to the intermediate session token. If
